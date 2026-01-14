@@ -1,0 +1,41 @@
+# Common system files
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+*~
+
+# Dependencies and build folders
+**/node_modules/
+**/.next/
+**/build/
+**/dist/
+**/venv/
+**/env/
+**/ENV/
+**/.venv/
+
+# Python cache
+**/__pycache__/
+**/*.py[cod]
+**/*.so
+
+# Logs and databases
+**/logs/
+**/*.log
+**/data/
+**/*.sqlite
+**/*.db
+
+# Environment variables
+**/.env
+**/.env.local
+**/.env.*.local
+**/.env.example
+!**/.env.example
+
+# IDEs
+.vscode/
+.idea/
+*.sublime-project
+*.sublime-workspace

@@ -1,0 +1,405 @@
+{
+	"info": {
+		"_postman_id": "resume-screening-api-v1",
+		"name": "Resume Screening System API",
+		"description": "Complete API collection for the Resume Screening System - AI-powered resume matching and scoring using FastAPI, LangChain, and Groq LLM.\n\n## Authentication\nAll endpoints (except /health and /docs) require API key authentication via the `X-API-Key` header.\n\n## Base URL\nLocal: http://localhost:8000\n\n## Workflow\n1. Create a job posting\n2. Upload candidate resumes\n3. Trigger matching for each resume\n4. View ranked match results",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"item": [
+		{
+			"name": "Health & Info",
+			"item": [
+				{
+					"name": "Health Check",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/health",
+							"host": ["{{base_url}}"],
+							"path": ["health"]
+						},
+						"description": "Check if the API is running and healthy. No authentication required."
+					},
+					"response": []
+				},
+				{
+					"name": "Root Info",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/",
+							"host": ["{{base_url}}"],
+							"path": [""]
+						},
+						"description": "Get basic API information including version and documentation links."
+					},
+					"response": []
+				}
+			],
+			"description": "Endpoints for checking API health and basic information."
+		},
+		{
+			"name": "Job Management",
+			"item": [
+				{
+					"name": "Create Job",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"if (pm.response.code === 201) {",
+									"    var jsonData = pm.response.json();",
+									"    pm.environment.set(\"job_id\", jsonData.id);",
+									"    pm.test(\"Job created successfully\", function () {",
+									"        pm.expect(jsonData.id).to.exist;",
+									"        pm.expect(jsonData.title).to.eql(\"Senior Python Developer\");",
+									"    });",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "X-API-Key",
+								"value": "{{api_key}}",
+								"type": "text"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"title\": \"Senior Python Developer\",\n  \"description\": \"We are looking for an experienced Python developer with strong backend skills, expertise in FastAPI, and cloud experience. The ideal candidate will have 5+ years of experience building scalable APIs and microservices.\",\n  \"required_skills\": [\n    \"Python\",\n    \"FastAPI\",\n    \"PostgreSQL\",\n    \"Docker\",\n    \"REST API\"\n  ],\n  \"preferred_skills\": [\n    \"AWS\",\n    \"Kubernetes\",\n    \"Redis\",\n    \"CI/CD\"\n  ],\n  \"min_experience_years\": 5,\n  \"required_education\": \"Bachelors in Computer Science or related field\",\n  \"location\": \"Remote\",\n  \"weightage\": {\n    \"skills\": 0.4,\n    \"experience\": 0.3,\n    \"education\": 0.2,\n    \"role_similarity\": 0.1\n  }\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/v1/jobs",
+							"host": ["{{base_url}}"],
+							"path": ["api", "v1", "jobs"]
+						},
+						"description": "Create a new job posting with requirements, skills, and custom scoring weightage."
+					},
+					"response": []
+				},
+				{
+					"name": "List Jobs",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "X-API-Key",
+								"value": "{{api_key}}",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/v1/jobs?page=1&page_size=50",
+							"host": ["{{base_url}}"],
+							"path": ["api", "v1", "jobs"],
+							"query": [
+								{
+									"key": "page",
+									"value": "1",
+									"description": "Page number (default: 1)"
+								},
+								{
+									"key": "page_size",
+									"value": "50",
+									"description": "Items per page (default: 50, max: 100)"
+								}
+							]
+						},
+						"description": "Get a paginated list of all job postings."
+					},
+					"response": []
+				},
+				{
+					"name": "Get Job by ID",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "X-API-Key",
+								"value": "{{api_key}}",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/v1/jobs/{{job_id}}",
+							"host": ["{{base_url}}"],
+							"path": ["api", "v1", "jobs", "{{job_id}}"]
+						},
+						"description": "Retrieve details of a specific job by ID."
+					},
+					"response": []
+				},
+				{
+					"name": "Update Job",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "X-API-Key",
+								"value": "{{api_key}}",
+								"type": "text"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"title\": \"Lead Python Developer\",\n  \"min_experience_years\": 7,\n  \"preferred_skills\": [\n    \"AWS\",\n    \"Kubernetes\",\n    \"Redis\",\n    \"CI/CD\",\n    \"Terraform\"\n  ]\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/v1/jobs/{{job_id}}",
+							"host": ["{{base_url}}"],
+							"path": ["api", "v1", "jobs", "{{job_id}}"]
+						},
+						"description": "Update an existing job. Only provided fields will be updated."
+					},
+					"response": []
+				},
+				{
+					"name": "Delete Job",
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "X-API-Key",
+								"value": "{{api_key}}",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/v1/jobs/{{job_id}}",
+							"host": ["{{base_url}}"],
+							"path": ["api", "v1", "jobs", "{{job_id}}"]
+						},
+						"description": "Delete a job and all associated resumes, matches, and files (cascade delete)."
+					},
+					"response": []
+				}
+			],
+			"description": "CRUD operations for managing job postings."
+		},
+		{
+			"name": "Resume Management",
+			"item": [
+				{
+					"name": "Upload Resume",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"if (pm.response.code === 201) {",
+									"    var jsonData = pm.response.json();",
+									"    pm.environment.set(\"resume_id\", jsonData.id);",
+									"    pm.test(\"Resume uploaded successfully\", function () {",
+									"        pm.expect(jsonData.id).to.exist;",
+									"        pm.expect(jsonData.job_id).to.eql(pm.environment.get(\"job_id\"));",
+									"    });",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "X-API-Key",
+								"value": "{{api_key}}",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "formdata",
+							"formdata": [
+								{
+									"key": "file",
+									"type": "file",
+									"src": [],
+									"description": "Resume file (PDF or DOCX, max 10MB)"
+								}
+							]
+						},
+						"url": {
+							"raw": "{{base_url}}/api/v1/jobs/{{job_id}}/resumes",
+							"host": ["{{base_url}}"],
+							"path": ["api", "v1", "jobs", "{{job_id}}", "resumes"]
+						},
+						"description": "Upload a candidate resume for a specific job. Supported formats: PDF, DOCX. Max size: 10MB.\n\nThe system will:\n1. Validate file type and size\n2. Extract text content\n3. Generate embeddings\n4. Store in vector database"
+					},
+					"response": []
+				},
+				{
+					"name": "List Resumes for Job",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "X-API-Key",
+								"value": "{{api_key}}",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/v1/jobs/{{job_id}}/resumes",
+							"host": ["{{base_url}}"],
+							"path": ["api", "v1", "jobs", "{{job_id}}", "resumes"]
+						},
+						"description": "Get all resumes uploaded for a specific job."
+					},
+					"response": []
+				}
+			],
+			"description": "Endpoints for uploading and managing candidate resumes."
+		},
+		{
+			"name": "Matching & Scoring",
+			"item": [
+				{
+					"name": "Match Resume to Job",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"if (pm.response.code === 201) {",
+									"    var jsonData = pm.response.json();",
+									"    pm.environment.set(\"match_id\", jsonData.id);",
+									"    pm.test(\"Match created successfully\", function () {",
+									"        pm.expect(jsonData.overall_score).to.be.a('number');",
+									"        pm.expect(jsonData.overall_score).to.be.within(0, 100);",
+									"        pm.expect(jsonData.recommendation).to.be.oneOf(['Strong Fit', 'Good Fit', 'Weak Fit']);",
+									"    });",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "X-API-Key",
+								"value": "{{api_key}}",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/v1/jobs/{{job_id}}/resumes/{{resume_id}}/match",
+							"host": ["{{base_url}}"],
+							"path": ["api", "v1", "jobs", "{{job_id}}", "resumes", "{{resume_id}}", "match"]
+						},
+						"description": "Trigger AI-powered matching for a resume against a job.\n\nThe system will:\n1. Calculate skills match (keyword + semantic)\n2. Evaluate experience level\n3. Assess education qualification\n4. Compute role similarity\n5. Generate weighted overall score\n6. Use LLM to generate insights and recommendations\n\nReturns:\n- Overall score (0-100)\n- Individual dimension scores\n- Missing skills list\n- Candidate strengths\n- Hiring recommendation"
+					},
+					"response": []
+				},
+				{
+					"name": "Get Match Result",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "X-API-Key",
+								"value": "{{api_key}}",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/v1/matches/{{match_id}}",
+							"host": ["{{base_url}}"],
+							"path": ["api", "v1", "matches", "{{match_id}}"]
+						},
+						"description": "Retrieve detailed match result by match ID, including job title and resume filename."
+					},
+					"response": []
+				},
+				{
+					"name": "List Matches for Job (Ranked)",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "X-API-Key",
+								"value": "{{api_key}}",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/v1/jobs/{{job_id}}/matches",
+							"host": ["{{base_url}}"],
+							"path": ["api", "v1", "jobs", "{{job_id}}", "matches"]
+						},
+						"description": "Get all match results for a job, automatically ranked by overall score (highest to lowest).\n\nUse this to:\n- View top candidates\n- Compare candidate scores\n- Identify best matches"
+					},
+					"response": []
+				}
+			],
+			"description": "AI-powered resume matching and scoring endpoints."
+		}
+	],
+	"event": [
+		{
+			"listen": "prerequest",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					""
+				]
+			}
+		},
+		{
+			"listen": "test",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					""
+				]
+			}
+		}
+	],
+	"variable": [
+		{
+			"key": "base_url",
+			"value": "http://localhost:8000",
+			"type": "string"
+		},
+		{
+			"key": "api_key",
+			"value": "dev_api_key_12345",
+			"type": "string"
+		},
+		{
+			"key": "job_id",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "resume_id",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "match_id",
+			"value": "",
+			"type": "string"
+		}
+	]
+}
